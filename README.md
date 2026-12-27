@@ -28,7 +28,13 @@ The dashboard reports the median annualized **lower offer**. The [data notes](pi
 
 ![Dashboard with filing trends, visa categories, employers and worksite cities](docs/images/dashboard.png)
 
-[Desktop company profile](docs/images/company.png) · [Mobile company profile](docs/images/mobile.png)
+[Company directory](docs/images/directory.png) · [Historical records](docs/images/records.png) · [Desktop company profile](docs/images/company.png) · [Mobile company profile](docs/images/mobile.png)
+
+### Reading the dashboard
+
+- **Certified share** divides cases currently labeled Certified by all matching cases. Expired and withdrawn certifications are separate statuses. This percentage is not a visa approval rate.
+- **Minimum education** is available only on older PERM forms. FY 2024 has partial coverage. The field is absent in FY 2025 and FY 2026, so filtering by a degree leaves those years out.
+- **Employer grouping** combines punctuation variants such as AMAZON WEB SERVICES, INC. and AMAZON WEB SERVICES INC. It preserves distinct names such as AMAZON.COM SERVICES LLC and AMAZON DATA SERVICES INC.
 
 ## How the site works
 
@@ -69,6 +75,7 @@ Open the local URL printed by Vite. The app loads data over HTTP. Opening index.
 pnpm build
 & $python pipeline/verify_web.py
 pnpm test
+node corrections.mjs
 pnpm exec playwright-core install firefox webkit
 node smoke.mjs firefox
 node smoke.mjs webkit

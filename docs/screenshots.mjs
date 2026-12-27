@@ -5,6 +5,8 @@ try {
   for (const [name, route, selector, expected] of [
     ["home", "Home", ".metrics", "3,459,475"],
     ["dashboard", "Dashboard", ".metrics", "3,459,475"],
+    ["directory", "Companies", "tbody", "AMAZON.COM SERVICES LLC"],
+    ["records", "Historical%20Records", "section h2", "3,459,475"],
     ["company", "Companies/GOOGLE%20LLC", ".metrics", "56,844"],
     ["mobile", "Companies/GOOGLE%20LLC", ".metrics", "56,844"],
   ]) {
@@ -21,6 +23,10 @@ try {
       .locator(selector)
       .filter({ hasText: expected })
       .waitFor({ timeout: 15000 });
+    if (name === "dashboard" || name === "home") {
+      await page.getByText("216,824", { exact: true }).waitFor();
+      assert.equal(await page.locator(".trend path").count(), 5);
+    }
     await page.evaluate(() => document.fonts.ready);
     assert.equal(
       await page.evaluate(() => document.documentElement.scrollWidth),
