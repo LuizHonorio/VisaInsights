@@ -1,0 +1,4 @@
+fastexcel==0.22.0
+polars==2.2.0
+duckdb==2.0.1
+numpy==2.3.5
