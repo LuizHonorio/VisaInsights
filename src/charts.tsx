@@ -206,10 +206,13 @@ export function Trend({
 }) {
   const g = [...rows.groups.year].sort(),
     max = Math.max(...g.map((x) => x[1]));
-  const unit = 10 ** Math.floor(Math.log10(max / 6));
+  const target = max / 4;
+  const unit = 10 ** Math.floor(Math.log10(target));
   const step = Math.max(
     1,
-    ([1, 2, 5, 10].find((m) => m * unit >= max / 8) ?? 10) * unit,
+    Math.ceil(
+      ([1, 2, 2.5, 5, 10].find((m) => m * unit >= target) ?? 10) * unit,
+    ),
   );
   const ticks = Math.ceil(max / step);
   const yMax = ticks * step;
@@ -246,7 +249,7 @@ export function Trend({
           <g key={i}>
             <path
               d={"M60 " + (190 - (i * 156) / ticks) + "h455"}
-              stroke="#cddbec"
+              stroke="#dfe9f4"
             />
             <text x="48" y={195 - (i * 156) / ticks} textAnchor="end">
               {compact.format(step * i)}
