@@ -1292,4 +1292,38 @@ details[open] summary:after {
 button:disabled {
   color: #596b83;
 }
-.sr{left:0;top:0}
+.sr {
+  left: 0;
+  top: 0;
+}
+nav a.brand:hover,
+nav a.brand:focus {
+  text-decoration: none;
+}
+.education p,
+.coverage {
+  color: #435771;
+  font-size: 13px;
+  line-height: 1.45;
+  margin: 7px 0 0;
+}
+.coverage {
+  margin-bottom: 12px;
+}
+.metricHelp {
+  margin: -6px 0 16px;
+  border: none;
+  padding: 0 4px;
+  font-size: 14px;
+}
+.metricHelp summary {
+  color: #005c9e;
+  justify-content: start;
+  gap: 10px;
+}
+.metricHelp p {
+  margin: 8px 0;
+}
+.records .education {
+  align-self: start;
+}

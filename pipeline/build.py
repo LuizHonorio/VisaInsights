@@ -9,10 +9,15 @@ run=db.execute
 run(r"""create view raw as select * from read_parquet('stage/*.parquet',union_by_name=true);
 create macro amount(s) as try_cast(replace(replace(trim(s),'$',''),',','') as decimal(18,2));
 create macro parsed(s) as coalesce(try_cast(s as date),try_strptime(s,'%m/%d/%Y')::date);
+-- Standardize only the legal ending. Preserve dots in brands such as AMAZON.COM.
+create macro company_key(s) as regexp_replace(
+ upper(regexp_replace(trim(s),'\s+',' ','g')),
+ '[ ,]+(I\.?N\.?C|L\.?L\.?C|L\.?L\.?P|L\.?P|L\.?T\.?D|CORP|CO|INCORPORATED|CORPORATION|LIMITED|P\.?C|P\.?L\.?L\.?C)[.,` ]*$',
+ ' ' || replace(regexp_extract(upper(trim(s)),'[ ,]+(I\.?N\.?C|L\.?L\.?C|L\.?L\.?P|L\.?P|L\.?T\.?D|CORP|CO|INCORPORATED|CORPORATION|LIMITED|P\.?C|P\.?L\.?L\.?C)[.,` ]*$',1),'.',''));
 create view normalized as
 select trim(case_id) as id,trim(status) as case_status,parsed(received) as received_date,
 parsed(decision) as decision_date,fy,source,trim(title) as job_title,trim(company) as employer_name,
-upper(regexp_replace(trim(company),'\s+',' ','g')) as employer_key,
+company_key(company) as employer_key,
 trim(city) as city,upper(trim(state)) as state,soc,education,
 visa as original_visa_class,
 case when starts_with(source,'PERM') then 'PERM' when visa like 'H-1B1%' then 'H-1B1'

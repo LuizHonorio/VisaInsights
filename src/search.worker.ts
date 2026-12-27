@@ -1,3 +1,4 @@
+import { employerKey } from "./employer";
 import type { Index, RequestData, Result, Row, Item } from "./data";
 let meta: Index;
 type Column = Uint32Array | Uint16Array | Uint8Array;
@@ -5,7 +6,7 @@ const cols: Record<string, Column> = {},
   labels: Record<string, string[]> = {};
 const loaded = new Set<number>();
 async function decompress(file: string) {
-  const response = await fetch("/fy26/" + file + ".bin");
+  const response = await fetch("/fy26-v2/" + file + ".bin");
   if (!response.ok || !response.body) throw Error(file);
   return new Response(
     response.body.pipeThrough(new DecompressionStream("gzip")),
@@ -130,9 +131,12 @@ function directory(ids: Uint32Array) {
 function matches(q: RequestData, chunks: Index["chunks"]) {
   const company = q.company ? labels.company.indexOf(q.company) : -1;
   const query = q.query.trim().toUpperCase();
+  const companyQuery = employerKey(query);
   const mask = (key: string) =>
     query
-      ? Uint8Array.from(labels[key], (s) => Number(s.includes(query)))
+      ? Uint8Array.from(labels[key], (s) =>
+          Number(s.includes(key === "company" ? companyQuery : query)),
+        )
       : null;
   const co = mask("company"),
     title =

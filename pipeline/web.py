@@ -4,7 +4,7 @@ from pathlib import Path
 import polars as pl
 import numpy as np
 root=Path(__file__).resolve().parents[1]
-out=root/'public'/'fy26'
+out=root/'public'/'fy26-v2'
 out.mkdir(parents=True,exist_ok=True)
 def write(name,value):
     data=json.dumps(value,ensure_ascii=False,separators=(',',':')).encode() if not isinstance(value,bytes) else value

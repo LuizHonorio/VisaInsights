@@ -22,7 +22,7 @@ The directory shows the matching subset. A company profile opens with the employ
 | H-1B1              |        18,328 |
 | **Distinct cases** | **3,459,475** |
 
-The pipeline reads 26 [U.S. Department of Labor disclosure workbooks](https://www.dol.gov/agencies/eta/foreign-labor/performance). It keeps the latest reported decision for each case. The 246,503 employer names reflect capitalization and spacing normalization. Multiple names may represent the same legal employer.
+The pipeline reads 26 [U.S. Department of Labor disclosure workbooks](https://www.dol.gov/agencies/eta/foreign-labor/performance). It keeps the latest reported decision for each case. The 216,824 employer names reflect normalization of capitalization, spacing and punctuation around legal suffixes. Multiple names may represent the same legal employer.
 
 The dashboard reports the median annualized **lower offer**. The [data notes](pipeline/README.md) explain conversion factors, wage screening, case status and missing education fields. The [source manifest](pipeline/sources.json) records URLs, file sizes and SHA-256 hashes.
 

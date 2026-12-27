@@ -1,3 +1,4 @@
+import { employerKey } from "./employer";
 import React, { useState } from "react";
 import { createRoot } from "react-dom/client";
 import type { Index, Row, Result, Summary, Item } from "./data";
@@ -9,7 +10,7 @@ let sequence = 0;
 const assets = new Map<string, Promise<unknown>>();
 function asset<T>(name: string): Promise<T> {
   if (!assets.has(name)) {
-    const request = fetch("/fy26/" + name + ".json")
+    const request = fetch("/fy26-v2/" + name + ".json")
       .then((res) => {
         if (!res.ok) throw Error(name);
         return res.json();
@@ -273,7 +274,7 @@ function Table({
 function App({ route }: { route: string }) {
   const [requested, name] = route.split("/").map(decode);
   const page = pages.includes(requested) ? requested : "Home";
-  const company = page === "Companies" ? name : undefined;
+  const company = page === "Companies" && name ? employerKey(name) : undefined;
   const [query, search] = useState(decode(location.hash.split("?")[1] || ""));
   const [filters, set] = useState<Record<string, string>>({});
   const [tab, select] = useState("Overview");
@@ -423,9 +424,16 @@ function App({ route }: { route: string }) {
           onChange={(e) => change(k, e.target.value)}
         >
           <option value="">{placeholder}</option>
-          {index?.options[k].filter(Boolean).map((v) => (
-            <option key={v}>{v}</option>
-          ))}
+          {index?.options[k]
+            .filter(Boolean)
+            .sort((a, b) =>
+              k === "state"
+                ? Number(a === "Unknown") - Number(b === "Unknown")
+                : 0,
+            )
+            .map((v) => (
+              <option key={v}>{v}</option>
+            ))}
         </select>
       )}
     </label>
@@ -618,7 +626,7 @@ function App({ route }: { route: string }) {
                   ],
                   [
                     "How are employers grouped?",
-                    "Names are matched after standardizing capitalization and spacing. Subsidiaries and spelling variations can appear separately.",
+                    "Names are matched after standardizing capitalization, spacing and punctuation around legal endings such as Inc. and L.L.C. We retain the legal ending and internal punctuation such as the dot in AMAZON.COM. Subsidiaries and spelling variations can appear separately.",
                   ],
                   [
                     "How are wages calculated?",
@@ -734,8 +742,20 @@ function App({ route }: { route: string }) {
                     {!directory &&
                       field("status", "Case status", "All statuses")}
                     {!directory && range}
-                    {!directory &&
-                      field("education", "Minimum education", "PERM only")}
+                    {!directory && (
+                      <div className="education">
+                        {field(
+                          "education",
+                          "Minimum education",
+                          "All education levels",
+                        )}
+                        <p>
+                          Choosing a level limits results to older PERM forms.
+                          FY 2024 has partial coverage. FY 2025–2026 lack this
+                          field.
+                        </p>
+                      </div>
+                    )}
                     {!dashboard && (
                       <button onClick={reset}>Reset filters</button>
                     )}
@@ -752,7 +772,21 @@ function App({ route }: { route: string }) {
                   <section role="status">Loading historical data…</section>
                 ) : !result.total ? (
                   <section>
-                    No matching filings. Try resetting your filters.
+                    {filters.education && Number(filters.year) > 2024 ? (
+                      <>
+                        Education data is unavailable for FY {filters.year}.{" "}
+                        <button onClick={() => change("year", "")}>
+                          Show available years
+                        </button>{" "}
+                        or{" "}
+                        <button onClick={() => change("education", "")}>
+                          clear education
+                        </button>
+                        .
+                      </>
+                    ) : (
+                      "No matching filings. Try resetting your filters."
+                    )}
                   </section>
                 ) : mode !== "summary" ? (
                   <Table
@@ -788,7 +822,7 @@ function App({ route }: { route: string }) {
                           label="Top employers"
                         />
                       )}
-                      <Trend rows={rows} />
+                      <Trend rows={rows} education={!!filters.education} />
                       {!home && (
                         <>
                           <Donut

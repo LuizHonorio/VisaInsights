@@ -77,17 +77,36 @@ export function Metrics({
         ],
       ].slice(0, full ? 5 : 3);
   return (
-    <section className="metrics">
-      {values.map(([k, v], i) => (
-        <div key={k}>
-          <div>
-            {k}
-            <strong>{v}</strong>
+    <>
+      <section className="metrics">
+        {values.map(([k, v], i) => (
+          <div key={k}>
+            <div>
+              {k}
+              <strong>{v}</strong>
+            </div>
+            {!full && rows.sparks && <Spark points={rows.sparks[i]} />}
           </div>
-          {!full && rows.sparks && <Spark points={rows.sparks[i]} />}
-        </div>
-      ))}
-    </section>
+        ))}
+      </section>
+      {full && (
+        <details className="metricHelp">
+          <summary>How are these filing metrics calculated?</summary>
+          <p>
+            <b>Total filings</b> counts each matching case once, using its
+            latest reported decision. <b>Certified cases</b> counts only cases
+            whose status is exactly “Certified”. Expired and withdrawn
+            certifications appear separately.
+          </p>
+          <p>
+            <b>Certified share</b> is {count(rows.certified)} ÷{" "}
+            {count(rows.total)} × 100 ={" "}
+            {((100 * rows.certified) / rows.total).toFixed(1)}% for your current
+            filters. This describes labor filings, not visa approvals.
+          </p>
+        </details>
+      )}
+    </>
   );
 }
 export function Bars({
@@ -178,12 +197,24 @@ export function Donut({
     </section>
   );
 }
-export function Trend({ rows }: { rows: Summary }) {
+export function Trend({
+  rows,
+  education,
+}: {
+  rows: Summary;
+  education: boolean;
+}) {
   const g = [...rows.groups.year].sort(),
     max = Math.max(...g.map((x) => x[1]));
-  const yMax = Math.ceil(max / 4) * 4;
+  const unit = 10 ** Math.floor(Math.log10(max / 6));
+  const step = Math.max(
+    1,
+    ([1, 2, 5, 10].find((m) => m * unit >= max / 8) ?? 10) * unit,
+  );
+  const ticks = Math.ceil(max / step);
+  const yMax = ticks * step;
   const pts = g.map(([, n], i) => [
-    g.length === 1 ? 270 : 78 + (i * 404) / (g.length - 1),
+    g.length === 1 ? 270 : 99 + (i * 389) / (g.length - 1),
     190 - (156 * n) / yMax,
   ]);
   const compact = Intl.NumberFormat("en-US", {
@@ -193,6 +224,12 @@ export function Trend({ rows }: { rows: Summary }) {
   return (
     <section>
       <h2>Filings by year</h2>
+      {education && (
+        <p className="coverage">
+          Education was reported on older PERM forms only. FY 2024 is partial.
+          Missing years do not indicate zero filings.
+        </p>
+      )}
       <svg
         className="trend"
         viewBox="0 0 530 230"
@@ -205,11 +242,14 @@ export function Trend({ rows }: { rows: Summary }) {
             <stop offset="1" stopColor="#eff8ff" />
           </linearGradient>
         </defs>
-        {[0, 1, 2, 3, 4].map((i) => (
+        {Array.from({ length: ticks + 1 }, (_, i) => i).map((i) => (
           <g key={i}>
-            <path d={"M60 " + (190 - i * 39) + "h455"} stroke="#cddbec" />
-            <text x="51" y={195 - i * 39} textAnchor="end">
-              {compact.format((yMax * i) / 4)}
+            <path
+              d={"M60 " + (190 - (i * 156) / ticks) + "h455"}
+              stroke="#cddbec"
+            />
+            <text x="48" y={195 - (i * 156) / ticks} textAnchor="end">
+              {compact.format(step * i)}
             </text>
           </g>
         ))}

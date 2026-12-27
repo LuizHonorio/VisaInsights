@@ -1,5 +1,5 @@
 import { readFileSync, statSync } from "node:fs";
-const dir = new URL("./public/fy26/", import.meta.url);
+const dir = new URL("./public/fy26-v2/", import.meta.url);
 const index = JSON.parse(readFileSync(new URL("index.json", dir), "utf8"));
 const files = [
   "directory.json",

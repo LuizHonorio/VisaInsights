@@ -4,7 +4,7 @@ import json,gzip
 import numpy as np
 import polars as pl
 root=Path(__file__).resolve().parents[1]
-out=root/'dist'/'fy26'
+out=root/'dist'/'fy26-v2'
 meta=json.loads((out/'index.json').read_text(encoding='utf8'))
 d=pl.read_parquet(root/'data/filings.parquet',columns=['id','fy','category','normalized_status','employer_key','decision_date','annualized_from','wage_quality']).sort(['employer_key','decision_date','id'])
 assert d.height==meta['n']==meta['overview']['total']

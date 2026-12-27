@@ -77,10 +77,10 @@ try {
   assert.ok(await p.getByRole("button", { name: "Next" }).isDisabled());
   await open("unknown%zz", "Home");
   await check(".metrics", "3,459,475");
-  await p.route("**/fy26/index.json", (r) => r.abort());
+  await p.route("**/fy26-v2/index.json", (r) => r.abort());
   await p.reload();
   await check("main", "Data could not load");
-  await p.unroute("**/fy26/index.json");
+  await p.unroute("**/fy26-v2/index.json");
   await p.getByText("Retry").click();
   await check(".metrics", "3,459,475");
   assert.deepEqual(errors, []);
